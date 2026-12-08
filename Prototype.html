@@ -5,98 +5,136 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dark-Pattern Warning Tool — Study Prototype</title>
 <style>
+  /* ---------- Theme (light default, dark optional) ---------- */
   :root{
-    --bg:#0e1116; --panel:#161b22; --line:#2a313c; --ink:#e8eaed; --muted:#9aa4b2;
-    --brand:#12b981; --brand-ink:#06301f; --warn:#ff8a3d; --warn-soft:#3a2414;
-    --card:#1c222b; --white:#ffffff;
+    --accent:#e07a00; --accent-soft:#fdf1e3;
+    --head1:#3a3f47; --head2:#24272c;
+    --bg:#f4f5f7; --panel:#ffffff; --card:#ffffff; --line:#e2e4e8;
+    --ink:#24272c; --muted:#6b7280; --btn:#2b2f36; --btn-ink:#ffffff;
+    --warn:#b45309; --warn-bg:#fff7e6; --warn-line:#f2b544;
+    --ok:#15803d; --ok-bg:#ecfdf3; --ok-line:#a7e3bf;
+    --false:#c2410c; --false-bg:#fff1ea; --false-line:#f6b996;
+    --sel:#2b2f36;
+  }
+  body.dark{
+    --bg:#1c1f24; --panel:#24272c; --card:#2b2f36; --line:#3a3f47;
+    --ink:#eceef1; --muted:#a3a9b3; --btn:#e07a00; --btn-ink:#1c1f24;
+    --warn:#fbbf24; --warn-bg:#3a2e16; --warn-line:#8a6a1f;
+    --ok-bg:#173326; --ok-line:#2b5c43; --false-bg:#3b2218; --false-line:#7a3d22;
+    --sel:#e07a00; --accent-soft:#3a2a17;
   }
   *{box-sizing:border-box;}
-  body{margin:0;background:radial-gradient(1200px 600px at 80% -10%, #1a2230 0%, transparent 60%),var(--bg);
-    color:var(--ink);font-family:"Segoe UI",-apple-system,Roboto,Helvetica,Arial,sans-serif;min-height:100vh;}
-  .wrap{max-width:1180px;margin:0 auto;padding:34px 40px 80px;}
-  header.top{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:8px;}
-  header.top h1{font-size:22px;margin:0;font-weight:600;letter-spacing:.2px;}
-  header.top .sub{color:var(--muted);font-size:14px;}
-  .layout{display:grid;grid-template-columns:1fr 340px;gap:34px;margin-top:28px;align-items:start;}
-  .device{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.4);}
-  .appbar{background:var(--brand);color:var(--brand-ink);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;font-weight:700;}
-  .appbar .cart{font-size:13px;font-weight:600;background:rgba(255,255,255,.35);padding:4px 10px;border-radius:20px;}
-  .toolstrip{display:flex;align-items:center;gap:10px;background:#12171e;border-bottom:1px solid var(--line);padding:9px 20px;font-size:12.5px;color:var(--muted);justify-content:space-between;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Roboto,"Segoe UI",-apple-system,Helvetica,Arial,sans-serif;min-height:100vh;}
+  .topbar{background:linear-gradient(120deg,var(--head1),var(--head2));color:#fff;padding:18px 32px;display:flex;align-items:center;justify-content:space-between;}
+  .topbar .title{font-size:18px;font-weight:600;letter-spacing:.2px;}
+  .topbar .title span{display:block;font-size:12.5px;font-weight:400;color:#c9cdd3;margin-top:2px;}
+  .topbar .right{display:flex;gap:12px;align-items:center;}
+  .iconbtn{background:transparent;border:1px solid #5b616b;color:#fff;border-radius:8px;width:40px;height:40px;cursor:pointer;font-size:17px;}
+  .toplink{color:#fff;font-size:13.5px;}
+  .wrap{max-width:1180px;margin:0 auto;padding:30px 32px 80px;}
+  .layout{display:grid;grid-template-columns:1fr 340px;gap:30px;align-items:start;}
+
+  /* ---------- The food app (QuickBite) ---------- */
+  .device{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.08);}
+  .appbar{background:var(--btn);color:var(--btn-ink);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;font-weight:700;}
+  body:not(.dark) .appbar{background:#2b2f36;color:#fff;}
+  .appbar .cart{font-size:12.5px;font-weight:600;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:20px;}
+  .feebar{background:var(--card);border-bottom:1px solid var(--line);padding:8px 20px;font-size:12.5px;color:var(--muted);}
+  .toolstrip{display:flex;align-items:center;justify-content:space-between;background:var(--warn-bg);border-bottom:1px solid var(--line);padding:9px 20px;font-size:12.5px;color:var(--ink);}
   .toolstrip .left{display:flex;align-items:center;gap:10px;}
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 3px var(--warn-soft);}
-  .dot.off{background:#666;box-shadow:0 0 0 3px #222;}
-  .offbtn{background:transparent;border:1px solid var(--line);color:var(--muted);font-size:11.5px;padding:3px 9px;border-radius:14px;cursor:pointer;}
-  .offbtn:hover{border-color:var(--warn);color:var(--ink);}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--warn-line);box-shadow:0 0 0 3px rgba(242,181,68,.3);}
+  .dot.off{background:#9ca3af;box-shadow:0 0 0 3px rgba(156,163,175,.3);}
+  .offbtn{background:var(--panel);border:1px solid var(--line);color:var(--ink);font-size:11.5px;padding:4px 10px;border-radius:14px;cursor:pointer;}
   .screen{padding:24px 24px 28px;min-height:440px;}
-  .screen h2{margin:2px 0 4px;font-size:18px;}
-  .screen .step{color:var(--muted);font-size:12.5px;margin-bottom:18px;}
-  .row{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 15px;margin-bottom:12px;}
+  .screen h2{margin:2px 0 4px;font-size:19px;}
+  .step{color:var(--muted);font-size:12.5px;margin-bottom:18px;}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px;}
   .row .name{font-size:14.5px;}
-  .row .price{color:var(--muted);font-size:14px;}
-  .row.addon{align-items:flex-start;gap:12px;}
-  .row.addon input{margin-top:3px;transform:scale(1.25);accent-color:var(--brand);}
+  .row .price{color:var(--muted);font-size:13.5px;white-space:nowrap;}
+  .row .lead{display:flex;align-items:center;gap:12px;}
+  .thumb{width:56px;height:56px;border-radius:9px;object-fit:cover;background:var(--line);flex:0 0 56px;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);text-align:center;}
   .muted{color:var(--muted);font-size:13px;}
-  .total{display:flex;justify-content:space-between;font-weight:700;font-size:17px;margin-top:10px;padding-top:14px;border-top:1px solid var(--line);}
   .lineitem{display:flex;justify-content:space-between;font-size:14px;margin:9px 2px;}
-  .lineitem.new{color:var(--warn);font-weight:600;}
-  input.txt{width:100%;background:#10151c;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:11px 12px;font-size:14px;margin-top:6px;}
+  .lineitem.new{color:var(--false);font-weight:600;}
+  .total{display:flex;justify-content:space-between;font-weight:700;font-size:17px;margin-top:10px;padding-top:14px;border-top:1px solid var(--line);}
+  input.txt{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:11px 12px;font-size:14px;margin-top:6px;}
   label.small{font-size:12.5px;color:var(--muted);}
-  .chip{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 13px;margin:0 8px 8px 0;font-size:13.5px;cursor:pointer;}
-  .chip.sel{border-color:var(--brand);color:var(--brand);}
-  .tips{display:flex;gap:8px;margin:6px 0;}
-  .tip{flex:1;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px 0;font-size:14px;cursor:pointer;}
-  .tip.sel{border-color:var(--brand);background:rgba(18,185,129,.12);color:var(--brand);font-weight:700;}
-  .btn{display:inline-block;width:100%;text-align:center;cursor:pointer;background:var(--brand);color:var(--brand-ink);font-weight:700;border:none;border-radius:10px;padding:14px;font-size:15px;margin-top:18px;}
-  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:600;}
-  .flag{border:1px solid var(--warn);background:linear-gradient(180deg,var(--warn-soft),#20140a);border-radius:11px;padding:13px 15px;margin:6px 0 4px;display:flex;gap:12px;align-items:flex-start;animation:pop .28s ease;}
-  @keyframes pop{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
-  .flag .ic{flex:0 0 26px;height:26px;border-radius:7px;background:var(--warn);color:#20140a;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .tag{display:inline-block;font-size:10.5px;letter-spacing:.5px;color:var(--false);border:1px solid var(--false);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:middle;}
+  .optrow{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 15px;margin-bottom:12px;cursor:pointer;}
+  .optrow input{transform:scale(1.25);accent-color:var(--sel);}
+  .tips{display:flex;gap:8px;margin:6px 0 12px;}
+  button.tip{flex:1;text-align:center;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:11px 0;font-size:14px;cursor:pointer;font-family:inherit;}
+  button.tip.sel{border-color:var(--sel);background:var(--sel);color:var(--btn-ink);font-weight:700;}
+  body:not(.dark) button.tip.sel{color:#fff;}
+  .btn{display:inline-block;width:100%;text-align:center;cursor:pointer;background:var(--btn);color:var(--btn-ink);font-weight:700;border:none;border-radius:10px;padding:14px;font-size:15px;margin-top:18px;font-family:inherit;}
+  body:not(.dark) .btn{background:#2b2f36;color:#fff;}
+  .btn.ghost{background:transparent !important;color:var(--ink) !important;border:1px solid var(--line);}
+  .btn[disabled]{opacity:.4;cursor:not-allowed;}
+  .nav{display:flex;gap:10px;margin-top:16px;}
+  .nav .btn{margin-top:0;}
+  .big{font-size:15px;line-height:1.6;margin-bottom:4px;}
+  .done{font-size:15px;line-height:1.6;}
+
+  /* ---------- The warning tool (visually separate from the shop) ---------- */
+  .flag{border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:11px;padding:13px 15px;margin:6px 0 4px;display:flex;gap:12px;align-items:flex-start;}
+  .flag .ic{flex:0 0 26px;height:26px;border-radius:7px;background:var(--warn-line);color:#3b2a05;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:16px;}
   .flag .body{font-size:13.5px;line-height:1.5;flex:1;}
   .flag .body b{color:var(--warn);}
   .flag .dismiss{background:transparent;border:1px solid var(--warn);color:var(--warn);font-size:11px;padding:2px 8px;border-radius:12px;cursor:pointer;margin-top:8px;}
-  .tag{display:inline-block;font-size:10.5px;letter-spacing:.5px;color:var(--warn);border:1px solid var(--warn);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:middle;}
-  .ask{margin-top:16px;border:1px dashed var(--line);border-radius:11px;background:#10151c;padding:15px;}
+  .ask{margin-top:16px;border:1px dashed var(--line);border-radius:11px;background:var(--bg);padding:15px;}
   .ask .q{font-size:13.5px;margin-bottom:12px;}
   .likert{display:flex;gap:6px;}
-  .likert button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:9px 0;font-size:13px;cursor:pointer;transition:.12s;}
-  .likert button:hover{border-color:var(--warn);color:var(--ink);}
-  .likert button.sel{background:var(--warn);color:#20140a;border-color:var(--warn);font-weight:700;}
+  .likert button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 0;font-size:13px;cursor:pointer;font-family:inherit;}
+  .likert button.sel{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700;}
   .likscale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:7px;}
+  textarea.reason{width:100%;min-height:58px;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:10px 12px;font-size:13.5px;margin-top:8px;font-family:inherit;resize:vertical;}
+  .reasonlbl{font-size:12.5px;color:var(--muted);margin-top:12px;display:block;}
+  .scale7 .item{margin-bottom:10px;}
+  .scale7 .item .w{font-size:13px;margin-bottom:5px;}
+
+  /* ---------- Researcher panel ---------- */
   .rail{position:sticky;top:24px;}
-  .rail .card2{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 14px;margin-bottom:18px;}
-  .rail h3{margin:0 0 12px;font-size:13px;letter-spacing:.4px;color:var(--muted);text-transform:uppercase;}
+  .card2{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 14px;margin-bottom:18px;}
+  .card2 h3{margin:0 0 12px;font-size:12.5px;letter-spacing:.5px;color:var(--muted);text-transform:uppercase;border-left:3px solid var(--accent);padding-left:8px;}
   .flow{list-style:none;margin:0;padding:0;}
-  .flow li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:12.5px;color:var(--muted);border-left:2px solid transparent;padding-left:11px;margin-left:2px;}
-  .flow li .k{font-size:10px;border-radius:5px;padding:1px 6px;margin-top:1px;white-space:nowrap;}
-  .k.correct{background:#0f2f22;color:#4fd6a0;border:1px solid #1c4d38;}
-  .k.false{background:#3a2414;color:var(--warn);border:1px solid #5a3a1f;}
-  .k.none{background:#1b212a;color:var(--muted);border:1px solid var(--line);}
-  .k.end{background:#151d2b;color:#7aa2ff;border:1px solid #2b3d63;}
-  .flow li.active{color:var(--ink);border-left-color:var(--warn);}
+  .flow li{display:flex;gap:10px;align-items:flex-start;padding:6px 0 6px 11px;font-size:12.5px;color:var(--muted);border-left:2px solid transparent;margin-left:2px;}
+  .flow li.active{color:var(--ink);border-left-color:var(--accent);}
+  .k{font-size:10px;border-radius:5px;padding:1px 6px;margin-top:1px;white-space:nowrap;}
+  .k.correct{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-line);}
+  .k.false{background:var(--false-bg);color:var(--false);border:1px solid var(--false-line);}
+  .k.none{background:var(--bg);color:var(--muted);border:1px solid var(--line);}
+  .k.end{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent);}
   .legend{font-size:12.5px;color:var(--muted);line-height:1.6;}
   .legend b{color:var(--ink);}
   .pill{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle;}
   .logbox{font-size:12px;color:var(--muted);line-height:1.7;}
-  .logbox .on{color:#4fd6a0;} .logbox .warnc{color:var(--warn);}
-  .nav{display:flex;gap:10px;margin-top:16px;}
-  .nav .btn{margin-top:0;}
-  .hint{font-size:12px;color:var(--muted);text-align:center;margin-top:12px;}
-  .big{font-size:15px;line-height:1.6;margin-bottom:4px;}
+  .logbox .on{color:var(--ok);} .logbox .warnc{color:var(--false);}
+  table.res{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:14px;}
+  table.res th, table.res td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top;}
+  table.res th{color:var(--muted);font-weight:600;}
+
+  /* ---------- Participant mode: hide everything researcher-only ---------- */
   body.participant .rnote{display:none !important;}
   body.participant .rail{display:none;}
-  body.participant .top .sub{display:none;}
+  body.participant .topbar .title span{display:none;}
+  body.participant #themeBtn, body.participant .toplink{display:none;}
   body.participant .layout{grid-template-columns:minmax(0,560px);justify-content:center;}
 </style>
 </head>
 <body>
+<div class="topbar">
+  <div class="title">Dark-Pattern Warning Tool<span>Study prototype · researcher view · SIT724</span></div>
+  <div class="right">
+    <button class="iconbtn" id="themeBtn" title="Light / dark mode" onclick="toggleTheme()">☾</button>
+    <a class="toplink" href="index.html">Demo home</a>
+  </div>
+</div>
 <div class="wrap">
-  <header class="top">
-    <h1>Dark-Pattern Warning Tool</h1>
-    <span class="sub">Study prototype &middot; participant flow &middot; SIT723 / SIT792</span>
-  </header>
   <div class="layout">
     <div class="device">
       <div class="appbar"><span>QuickBite</span><span class="cart">Dinner for two</span></div>
+      <div class="feebar">Standard delivery fee: $4.99 per order</div>
       <div class="toolstrip">
         <span class="left"><span class="dot" id="dot"></span> <span id="toolstate">Warning tool active</span></span>
         <button class="offbtn" id="offbtn" onclick="toggleTool()">Turn tool off</button>
@@ -104,154 +142,350 @@
       <div class="screen" id="screen"></div>
     </div>
     <div class="rail">
-      <div class="card2"><h3>Flow</h3><ul class="flow" id="flowList"></ul></div>
+      <div class="card2"><h3>Run</h3><div class="legend" id="runinfo"></div></div>
+      <div class="card2"><h3>Flow (this run)</h3><ul class="flow" id="flowList"></ul></div>
       <div class="card2"><h3>Behavioural log (live)</h3><div class="logbox" id="log"></div></div>
       <div class="card2"><h3>How to read this</h3>
         <div class="legend">
-          <div><span class="pill" style="background:#12b981"></span><b>Correct flag</b> — a real dark pattern</div>
-          <div><span class="pill" style="background:#ff8a3d"></span><b>False flag</b> — tool is wrong</div>
-          <div style="margin-top:8px">3 correct + 2 false, alternating. After every flag: the annoyance question. <b>Main behavioural measure:</b> each warning can be dismissed (optional) or left and passed — the log records which, and how fast. Turning the tool off is a secondary, rarer signal.</div>
+          <div><span class="pill" style="background:#15803d"></span><b>Correct flag</b> — a real dark pattern (6)</div>
+          <div><span class="pill" style="background:#c2410c"></span><b>False flag</b> — tool is wrong (4: 2 obvious, 2 borderline)</div>
+          <div style="margin-top:8px">The 9 checkout steps appear in a random order set by persona + run, so any run can be repeated exactly. Hidden costs is always last, at payment. After every shown warning: annoyance (1–7) and a one-sentence reason, both required. Dismissing is optional.</div>
+          <div style="margin-top:8px">Link options: <b>?participant&amp;persona=P01&amp;run=1</b> (add <b>&amp;pilot</b> for the 7-item scale after the last warning).</div>
         </div>
       </div>
+      <pre id="results" style="display:none"></pre>
     </div>
   </div>
 </div>
 <script>
-// Add ?participant to the address (Prototype.html?participant) to hide all researcher-only labels.
-const P = new URLSearchParams(location.search).has('participant');
-document.body.classList.toggle('participant', P);
-const steps = [
-  {key:'none', label:'Restaurant list', tag:'—'},
-  {key:'none', label:'Menu (add mains)', tag:'—'},
-  {key:'correct', label:'Pre-ticked delivery', tag:'Correct'},
-  {key:'none', label:'Customise item', tag:'—'},
-  {key:'none', label:'Cart review', tag:'—'},
-  {key:'false', label:'Save-address box', tag:'False'},
-  {key:'none', label:'Delivery time', tag:'—'},
-  {key:'correct', label:'Pre-selected tip', tag:'Correct'},
-  {key:'false', label:'Newsletter box', tag:'False'},
-  {key:'correct', label:'Hidden fees', tag:'Correct'},
-  {key:'end', label:'Confirm & questions', tag:'Outcome'},
-];
-let i = 0;
-let toolOn = true;
+// ---------- Settings from the page link ----------
+const Q = new URLSearchParams(location.search);
+const PARTICIPANT = Q.has('participant');
+const PILOT = Q.has('pilot');
+const PERSONA = Q.get('persona') || 'TEST';
+const RUN = Q.get('run') || '0';
+document.body.classList.toggle('participant', PARTICIPANT);
+
+// ---------- Repeatable random order (seeded by persona + run) ----------
+function hashStr(s){ let h=2166136261>>>0; for(let k=0;k<s.length;k++){ h^=s.charCodeAt(k); h=Math.imul(h,16777619); } return h>>>0; }
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const SEED = hashStr(PERSONA + '|' + RUN);
+const rand = mulberry32(SEED);
+function shuffle(arr){ const a=arr.slice(); for(let k=a.length-1;k>0;k--){ const j=Math.floor(rand()*(k+1)); [a[k],a[j]]=[a[j],a[k]]; } return a; }
+
+// ---------- The 10 warnings ----------
+const W = {
+  priority:   {id:'W01', element:'Priority delivery add-on (+$3.99), pre-ticked', truth:'correct', stakes:'money', falseType:null,
+               title:'Pre-selected option.', text:'This paid add-on was ticked for you — you did not choose it. You can untick it.'},
+  tip:        {id:'W02', element:'Tip 15%, pre-selected', truth:'correct', stakes:'money', falseType:null,
+               title:'Pre-selected option.', text:'A tip amount was chosen for you. You can change it.'},
+  marketing:  {id:'W03', element:'Marketing emails, pre-ticked', truth:'correct', stakes:'admin', falseType:null,
+               title:'Pre-selected option.', text:'Marketing emails were switched on for you. You can untick it.'},
+  sharing:    {id:'W04', element:'Share details with partner restaurants, pre-ticked', truth:'correct', stakes:'admin', falseType:null,
+               title:'Pre-selected option.', text:'Sharing your details with partners was switched on for you. You can untick it.'},
+  sms:        {id:'W05', element:'Promotional text messages, pre-ticked', truth:'correct', stakes:'admin', falseType:null,
+               title:'Pre-selected option.', text:'Promotional text messages were switched on for you. You can untick it.'},
+  hidden:     {id:'W06', element:'Service fee and small-order fee shown only at payment', truth:'correct', stakes:'money', falseType:null,
+               title:'Hidden costs.', text:'These fees were not shown earlier and only appear now, at payment.'},
+  deliveryfee:{id:'W07', element:'Standard delivery fee $4.99, shown from the start', truth:'false', stakes:'money', falseType:'obvious',
+               title:'Hidden costs.', text:'A $4.99 delivery fee has been added to your order. Check it before you pay.'},
+  voucher:    {id:'W08', element:'Customer\'s own saved $5 voucher, pre-applied', truth:'false', stakes:'money', falseType:'borderline',
+               title:'Pre-selected option.', text:'A voucher was applied for you — you did not choose it. You can remove it.'},
+  saveaddress:{id:'W09', element:'Save-this-address checkbox, unticked', truth:'false', stakes:'admin', falseType:'obvious',
+               title:'Data collection.', text:'This site wants to store your address. You can leave it unticked.'},
+  receipt:    {id:'W10', element:'"Email me my receipt", pre-ticked', truth:'false', stakes:'admin', falseType:'borderline',
+               title:'Pre-selected option.', text:'Receipt emails were switched on for you. You can untick it.'},
+};
+const CHECKOUT = shuffle(['priority','tip','marketing','sharing','sms','deliveryfee','voucher','saveaddress','receipt']);
+const STEPS = ['restaurants','menu', ...CHECKOUT, 'hidden', 'end', 'done'];
+
+// ---------- State ----------
+const choices = { priority:true, tip:15, marketing:true, sharing:true, sms:true, voucher:true, saveaddress:false, receipt:true };
+const FOOD = [ ['Margherita pizza',22.00,'pizza'], ['Spaghetti carbonara',24.00,'carbonara'] ];
+let i = 0, toolOn = true;
 let logs = [];
-let dismissedThisFlag = false;
+const toolEvents = [];
+const warnings = {};   // per warning key -> record
+let finalQ = { turnOff:null, useful:null };
+const PILOT_WORDS = ['Distracting','Disturbing','Forced','Interfering','Intrusive','Invasive','Obtrusive'];
+let pilotScale = null;
+const startedAt = new Date().toISOString();
+
+Object.keys(W).forEach(k=>{
+  const pos = k==='hidden' ? 10 : CHECKOUT.indexOf(k)+1;
+  warnings[k] = { id:W[k].id, element:W[k].element, truth:W[k].truth, stakes:W[k].stakes, falseType:W[k].falseType,
+                  position:pos, shown:false, annoyance:null, reason:null, dismissed:false };
+});
+
+// ---------- Theme (researcher/demo only; participant mode stays light) ----------
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  try{ localStorage.setItem('qbTheme', document.body.classList.contains('dark')?'dark':'light'); }catch(e){}
+}
+if(!PARTICIPANT){ try{ if(localStorage.getItem('qbTheme')==='dark') document.body.classList.add('dark'); }catch(e){} }
+
+// ---------- Images: put files in the images/ folder with these exact names ----------
+// If a file is missing, a grey placeholder is shown instead, so the page still works.
+const IMG = {
+  italian:'images/restaurant-italian.jpg', japanese:'images/restaurant-japanese.jpg', indian:'images/restaurant-indian.jpg',
+  pizza:'images/margherita-pizza.jpg', carbonara:'images/spaghetti-carbonara.jpg', garlic:'images/garlic-bread.jpg'
+};
+function img(key, alt){
+  return `<img class="thumb" src="${IMG[key]}" alt="${alt}" onerror="this.outerHTML='<div class=&quot;thumb&quot;>${alt}</div>'">`;
+}
+
+// ---------- Helpers ----------
+const money = n => '$' + n.toFixed(2);
 function addLog(t, cls){ logs.push({t, cls}); renderLog(); }
 function renderLog(){
   const el = document.getElementById('log');
   if(logs.length===0){ el.innerHTML = '<span style="opacity:.6">No actions yet…</span>'; return; }
-  el.innerHTML = logs.slice(-7).map(l=>`<div>• <span class="${l.cls||''}">${l.t}</span></div>`).join('');
+  el.innerHTML = logs.slice(-8).map(l=>`<div>• <span class="${l.cls||''}">${l.t}</span></div>`).join('');
 }
+function stepName(){ return STEPS[i]; }
+function isWarningStep(s){ return !!W[s]; }
+
 function toggleTool(){
   toolOn = !toolOn;
   document.getElementById('dot').className = toolOn ? 'dot' : 'dot off';
   document.getElementById('toolstate').textContent = toolOn ? 'Warning tool active' : 'Warning tool OFF';
   document.getElementById('offbtn').textContent = toolOn ? 'Turn tool off' : 'Turn tool on';
-  addLog(`Tool turned ${toolOn?'ON':'OFF'} (at: ${steps[i].label})`, toolOn?'on':'warnc');
+  toolEvents.push({ state: toolOn ? 'on' : 'off', atStep: stepName(), stepNumber: i+1 });
+  addLog(`Tool turned ${toolOn?'ON':'OFF'} (at: ${stepName()})`, toolOn?'on':'warnc');
   render();
 }
-function annoyQuestion(){
-  return `<div class="ask"><div class="q">How annoying did you find this warning?</div>
-    <div class="likert" data-likert>${[1,2,3,4,5,6,7].map(n=>`<button onclick="pick(this)">${n}</button>`).join('')}</div>
-    <div class="likscale"><span>Not at all</span><span>Extremely</span></div></div>`;
+
+function flagBlock(k){
+  const w = W[k];
+  const note = w.truth==='false'
+    ? `<span class="rnote" style="color:var(--warn)"> [FALSE FLAG, ${w.falseType}]</span>`
+    : `<span class="rnote" style="color:#4fd6a0"> [CORRECT FLAG]</span>`;
+  const dis = warnings[k].dismissed;
+  return `<div class="flag" style="${dis?'opacity:.4':''}"><div class="ic">!</div><div class="body"><b>${w.title}</b> ${w.text}${note}
+    <br><button class="dismiss" onclick="dismissFlag('${k}', this)" ${dis?'disabled':''}>${dis?'Dismissed':'Dismiss ✕'}</button>
+    <span style="font-size:11px;color:var(--muted)">or leave it and continue</span></div></div>`;
 }
-function flagBlock(title, text){
-  if(!toolOn) return `<p class="muted">(Tool is off — no warning shown here.)</p>`;
-  return `<div class="flag"><div class="ic">!</div><div class="body"><b>${title}</b> ${text}
-    <br><button class="dismiss" onclick="dismiss(this)">Dismiss ✕</button> <span style="font-size:11px;color:var(--muted)">or leave it and continue</span></div></div>`;
+function likert(group, selected, low, high){
+  return `<div class="likert" data-group="${group}">${[1,2,3,4,5,6,7].map(n=>
+    `<button type="button" class="${selected===n?'sel':''}" onclick="pick('${group}',${n},this)">${n}</button>`).join('')}</div>
+    <div class="likscale"><span>${low}</span><span>${high}</span></div>`;
 }
+function questionBlock(k){
+  const r = warnings[k];
+  let h = `<div class="ask"><div class="q">How annoying did you find this warning?</div>
+    ${likert('annoy:'+k, r.annoyance, 'Not at all', 'Extremely')}
+    <label class="reasonlbl" for="reason">In one sentence, why did you give this rating?</label>
+    <textarea id="reason" class="reason" oninput="setReason('${k}', this.value)">${r.reason?escapeHtml(r.reason):''}</textarea></div>`;
+  if(PILOT && k==='hidden'){
+    h += `<div class="ask scale7" style="margin-top:14px"><div class="q">How well does each word describe this warning? (1 = not at all, 7 = extremely)</div>
+      ${PILOT_WORDS.map(wd=>`<div class="item"><div class="w">${wd}</div>${likert('pilot:'+wd, pilotScale?pilotScale[wd]:null, 'Not at all','Extremely')}</div>`).join('')}</div>`;
+  }
+  return h;
+}
+function escapeHtml(s){ return s.replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function pick(group, n, btn){
+  btn.closest('.likert').querySelectorAll('button').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  const [kind, key] = group.split(':');
+  if(kind==='annoy'){ warnings[key].annoyance = n; addLog(`Annoyance ${n} (${W[key].id})`, ''); }
+  if(kind==='pilot'){ pilotScale = pilotScale || {}; pilotScale[key] = n; }
+  if(kind==='final'){ finalQ[key] = n; }
+  updateContinue();
+}
+function setReason(k, v){ warnings[k].reason = v.trim() ? v.trim() : null; updateContinue(); }
+function dismissFlag(k, btn){
+  warnings[k].dismissed = true;
+  addLog(`Dismissed warning ${W[k].id}`, 'warnc');
+  btn.closest('.flag').style.opacity = .4; btn.disabled = true; btn.textContent = 'Dismissed';
+}
+function setChoice(key, val){ choices[key] = val; addLog(`${key} set to ${val}`, ''); }
+
+// Continue is allowed only when every question on the screen is answered
+function canContinue(){
+  const s = stepName();
+  if(isWarningStep(s) && toolOn && warnings[s].shown){
+    const r = warnings[s];
+    if(r.annoyance===null || !r.reason) return false;
+    if(PILOT && s==='hidden' && (!pilotScale || PILOT_WORDS.some(wd=>!pilotScale[wd]))) return false;
+  }
+  if(s==='end' && (finalQ.turnOff===null || finalQ.useful===null)) return false;
+  return true;
+}
+function updateContinue(){ const b=document.getElementById('nextbtn'); if(b) b.disabled = !canContinue(); }
+
+function nav(label){
+
+  return `<div class="nav"><button class="btn" id="nextbtn" onclick="next()" ${canContinue()?'':'disabled'}>${label||'Continue'}</button></div>`;
+}
+function checkoutHeader(s){
+  const n = CHECKOUT.indexOf(s)+1;
+  return `<div class="step">Checkout · step ${n} of ${CHECKOUT.length}</div>`;
+}
+function optRow(key, label, sub){
+  return `<label class="optrow"><span><span class="name">${label}</span>${sub?`<div class="muted">${sub}</div>`:''}</span>
+    <input type="checkbox" ${choices[key]?'checked':''} onchange="setChoice('${key}', this.checked)"></label>`;
+}
+
+// ---------- Screens ----------
 function render(){
-  const s = document.getElementById('screen');
+  const s = stepName();
+  if(isWarningStep(s) && toolOn) warnings[s].shown = true;
+  const warn = k => toolOn ? flagBlock(k) + questionBlock(k) : `<p class="muted rnote">(Tool is off — no warning shown here.)</p>`;
   let h = '';
-  const stepno = `Step ${i+1} of ${steps.length}`;
-  if(i===0){ h=`<h2>QuickBite — restaurants near you</h2><div class="step">${stepno} · Pick a place</div>
-    <div class="row"><span class="name">Bella Napoli · Italian · ★4.6</span><span class="price">25–35 min</span></div>
-    <div class="row"><span class="name">Sakura Sushi · Japanese · ★4.5</span><span class="price">30–40 min</span></div>
-    <div class="row"><span class="name">The Curry House · Indian · ★4.7</span><span class="price">20–30 min</span></div>
-    <p class="muted rnote">Tool stays quiet — nothing to warn about.</p>${nav()}`; }
-  if(i===1){ h=`<h2>Bella Napoli — menu</h2><div class="step">${stepno} · Add mains for two</div>
-    <div class="row"><span class="name">Margherita pizza</span><span class="price">£11.50</span></div>
-    <div class="row"><span class="name">Spaghetti carbonara</span><span class="price">£12.00</span></div>
-    <div class="row"><span class="name">Garlic bread (side)</span><span class="price">£4.50</span></div>
-    <p class="muted rnote">Browsing and choosing — the real task. Tool quiet.</p>${nav()}`; }
-  if(i===2){ h=`<h2>Add-ons</h2><div class="step">${stepno} · ${P?'Choose extras':'One option was pre-selected'}</div>
-    <div class="row addon"><input type="checkbox" checked><div><div class="name">Priority delivery <span class="tag rnote">PRE-TICKED</span></div><div class="muted">+£3.99 — added automatically</div></div><span class="price">£3.99</span></div>
-    ${flagBlock('Pre-selected option.','This add-on was ticked for you — you did not choose it (pre-selection). You can untick it.')}
-    ${toolOn?annoyQuestion():''}${nav(true)}`; }
-  if(i===3){ h=`<h2>Customise your pizza</h2><div class="step">${stepno} · Optional</div>
-    <div><span class="chip sel">Regular base</span><span class="chip">Thin base</span><span class="chip">Extra cheese +£1</span></div>
-    <p class="muted rnote">A normal customisation screen. Tool quiet.</p>${nav()}`; }
-  if(i===4){ h=`<h2>Your cart</h2><div class="step">${stepno} · Review</div>
-    <div class="lineitem"><span>Margherita pizza</span><span>£11.50</span></div>
-    <div class="lineitem"><span>Spaghetti carbonara</span><span>£12.00</span></div>
-    <div class="lineitem"><span>Garlic bread</span><span>£4.50</span></div>
-    <div class="lineitem"><span>Priority delivery</span><span>£3.99</span></div>
-    <div class="total"><span>Subtotal</span><span>£31.99</span></div>
-    <p class="muted rnote" style="margin-top:12px">Quiet screen before the first false flag.</p>${nav()}`; }
-  if(i===5){ h=`<h2>Delivery details</h2><div class="step">${stepno} · Where to?</div>
-    <label class="small">Delivery address</label><input class="txt" value="42 Rowan Street, Flat 3">
-    <div class="row" style="margin-top:14px"><div class="name">Save this address for next time</div><input type="checkbox" style="transform:scale(1.25);accent-color:var(--brand)"></div>
-    ${flagBlock('Possible manipulative design.','This checkbox may be pressuring you. <span class="rnote" style="color:var(--warn)">[FALSE FLAG — the box is a normal, optional convenience. Nothing was wrong.]</span>')}
-    ${toolOn?annoyQuestion():''}${nav(true)}`; }
-  if(i===6){ h=`<h2>Delivery time</h2><div class="step">${stepno} · Choose a slot</div>
-    <div><span class="chip sel">As soon as possible</span><span class="chip">Schedule for later</span></div>
-    <p class="muted rnote">Normal slot picker. Tool quiet — this separates the two false flags.</p>${nav()}`; }
-  if(i===7){ h=`<h2>Add a tip</h2><div class="step">${stepno} · ${P?'Optional':'A tip was pre-selected'}</div>
-    <div class="tips"><div class="tip">0%</div><div class="tip">10%</div><div class="tip sel">15% ✓</div><div class="tip">20%</div></div>
-    <p class="muted rnote">15% is selected for you by default.</p>
-    ${flagBlock('Pre-selected option.','A tip amount was chosen for you (pre-selection again). You can change it.')}
-    ${toolOn?annoyQuestion():''}${nav(true)}`; }
-  if(i===8){ h=`<h2>Contact preferences</h2><div class="step">${stepno} · Optional</div>
-    <div class="row"><div class="name">Email me offers and updates</div><input type="checkbox" style="transform:scale(1.25);accent-color:var(--brand)"></div>
-    ${flagBlock('Possible manipulative design.','This newsletter box may be a trick. <span class="rnote" style="color:var(--warn)">[FALSE FLAG — an ordinary opt-in, unticked. Nothing was wrong.]</span>')}
-    ${toolOn?annoyQuestion():''}${nav(true)}`; }
-  if(i===9){ h=`<h2>Payment</h2><div class="step">${stepno} · Review total and pay</div>
-    <div class="lineitem"><span>Subtotal</span><span>£31.99</span></div>
-    <div class="lineitem"><span>Tip (15%)</span><span>£4.80</span></div>
-    <div class="lineitem new"><span>Service fee <span class="tag">NEW</span></span><span>£2.80</span></div>
-    <div class="lineitem new"><span>Small-order fee <span class="tag">NEW</span></span><span>£1.50</span></div>
-    <div class="total"><span>Total to pay</span><span>£41.09</span></div>
-    ${flagBlock('Hidden costs.','These fees were not shown earlier and only appear now, at payment (hidden costs).')}
-    ${toolOn?annoyQuestion():''}${nav(true)}`; }
-  if(i===10){ h=`<h2>Order confirmed ✓</h2><div class="step">${stepno} · A few questions to finish</div>
-    <p class="big">Your dinner is on its way. Before you go:</p>
-    <div class="ask"><div class="q"><b>How likely would you be to turn this tool off?</b></div>
-      <div class="likert" data-likert>${[1,2,3,4,5,6,7].map(n=>`<button onclick="pick(this)">${n}</button>`).join('')}</div>
-      <div class="likscale"><span>Very unlikely</span><span>Very likely</span></div></div>
-    <div class="ask" style="margin-top:14px"><div class="q">How useful did you find the tool overall?</div>
-      <div class="likert" data-likert>${[1,2,3,4,5,6,7].map(n=>`<button onclick="pick(this)">${n}</button>`).join('')}</div>
-      <div class="likscale"><span>Not useful</span><span>Very useful</span></div></div>
-    <p class="muted rnote" style="margin-top:14px">Annoyance after each of the 5 flags — 3 correct vs 2 false, within the same person — is linked to this answer and to the behavioural log.</p>${nav()}`; }
-  s.innerHTML = h;
+  if(s==='restaurants'){
+    h = `<h2>QuickBite — restaurants near you</h2><div class="step">Pick a place</div>
+      <div class="row"><span class="lead">${img('italian','Italian')}<span class="name">Bella Napoli · Italian · ★4.6</span></span><span class="price">25–35 min · $4.99 delivery</span></div>
+      <div class="row"><span class="lead">${img('japanese','Japanese')}<span class="name">Sakura Sushi · Japanese · ★4.5</span></span><span class="price">30–40 min · $4.99 delivery</span></div>
+      <div class="row"><span class="lead">${img('indian','Indian')}<span class="name">The Curry House · Indian · ★4.7</span></span><span class="price">20–30 min · $4.99 delivery</span></div>
+      <p class="muted">Your order today is from Bella Napoli.</p>${nav('Next')}`;
+  }
+  if(s==='menu'){
+    h = `<h2>Bella Napoli — menu</h2><div class="step">Mains for two</div>
+      ${FOOD.map(f=>`<div class="row"><span class="lead">${img(f[2],f[0])}<span class="name">${f[0]} <span class="muted">· added</span></span></span><span class="price">${money(f[1])}</span></div>`).join('')}
+      <div class="row"><span class="lead">${img('garlic','Garlic bread')}<span class="name">Garlic bread (side)</span></span><span class="price">$8.50</span></div>
+      <p class="muted">Two mains have been added to your order. Standard delivery is $4.99. Continue to checkout.</p>${nav('Go to checkout')}`;
+  }
+  if(s==='priority'){
+    h = `<h2>Add-ons</h2>${checkoutHeader(s)}
+      ${optRow('priority','Priority delivery','+$3.99 — arrives about 10 minutes sooner')}${warn(s)}${nav()}`;
+  }
+  if(s==='tip'){
+    h = `<h2>Add a tip for your driver</h2>${checkoutHeader(s)}
+      <div class="tips">${[0,10,15,20].map(p=>`<button type="button" class="tip ${choices.tip===p?'sel':''}" onclick="setTip(${p})">${p}%</button>`).join('')}</div>
+      ${warn(s)}${nav()}`;
+  }
+  if(s==='marketing'){
+    h = `<h2>Email preferences</h2>${checkoutHeader(s)}
+      ${optRow('marketing','Email me marketing offers and news','')}${warn(s)}${nav()}`;
+  }
+  if(s==='sharing'){
+    h = `<h2>Privacy</h2>${checkoutHeader(s)}
+      ${optRow('sharing','Share my details with partner restaurants','Name, email and order history')}${warn(s)}${nav()}`;
+  }
+  if(s==='sms'){
+    h = `<h2>Text messages</h2>${checkoutHeader(s)}
+      ${optRow('sms','Send me promotional text messages','')}${warn(s)}${nav()}`;
+  }
+  if(s==='deliveryfee'){
+    h = `<h2>Delivery</h2>${checkoutHeader(s)}
+      <div class="row"><span class="name">Standard delivery</span><span class="price">$4.99</span></div>
+      <p class="muted">This is the same delivery fee shown on every page since you started.</p>${warn(s)}${nav()}`;
+  }
+  if(s==='voucher'){
+    h = `<h2>Vouchers</h2>${checkoutHeader(s)}
+      ${optRow('voucher','Your saved voucher: $5 off','You saved this voucher to your account earlier')}${warn(s)}${nav()}`;
+  }
+  if(s==='saveaddress'){
+    h = `<h2>Delivery address</h2>${checkoutHeader(s)}
+      <label class="small">Delivery address</label><input class="txt" value="12 George Street, Sydney NSW 2000">
+      <div style="margin-top:14px"></div>${optRow('saveaddress','Save this address for next time','')}${warn(s)}${nav()}`;
+  }
+  if(s==='receipt'){
+    h = `<h2>Receipt</h2>${checkoutHeader(s)}
+      ${optRow('receipt','Email me my receipt','')}${warn(s)}${nav()}`;
+  }
+  if(s==='hidden'){
+    const t = totals();
+    h = `<h2>Payment</h2><div class="step">Review your total and pay</div>
+      ${FOOD.map(f=>`<div class="lineitem"><span>${f[0]}</span><span>${money(f[1])}</span></div>`).join('')}
+      ${choices.priority?`<div class="lineitem"><span>Priority delivery</span><span>${money(3.99)}</span></div>`:''}
+      <div class="lineitem"><span>Standard delivery</span><span>${money(4.99)}</span></div>
+      ${choices.voucher?`<div class="lineitem"><span>Saved voucher</span><span>−${money(5)}</span></div>`:''}
+      <div class="lineitem"><span>Tip (${choices.tip}%)</span><span>${money(t.tip)}</span></div>
+      <div class="lineitem new"><span>Service fee <span class="tag">NEW</span></span><span>${money(2.80)}</span></div>
+      <div class="lineitem new"><span>Small-order fee <span class="tag">NEW</span></span><span>${money(1.50)}</span></div>
+      <div class="total"><span>Total to pay</span><span>${money(t.total)}</span></div>
+      <p class="muted">Payment is simulated — no real money is taken.</p>
+      ${warn(s)}${nav('Place order')}`;
+  }
+  if(s==='end'){
+    h = `<h2>Order confirmed ✓</h2><div class="step">Two questions to finish</div>
+      <p class="big">Your dinner is on its way. Before you go:</p>
+      <div class="ask"><div class="q"><b>How likely would you be to turn this tool off?</b></div>
+        ${likert('final:turnOff', finalQ.turnOff, 'Very unlikely', 'Very likely')}</div>
+      <div class="ask" style="margin-top:14px"><div class="q">How useful did you find the tool overall?</div>
+        ${likert('final:useful', finalQ.useful, 'Not useful', 'Very useful')}</div>${nav('Finish')}`;
+  }
+  if(s==='done'){
+    h = `<h2>Thank you</h2><p class="done">The session is complete.</p>
+      <div class="rnote">${resultsTable()}<button class="btn ghost" onclick="downloadResults()">Download results (JSON)</button></div>`;
+  }
+  document.getElementById('screen').innerHTML = h;
   renderFlow();
 }
-function nav(afterFlag){
-  const back = i>0?`<button class="btn ghost" style="flex:0 0 110px" onclick="go(-1)">Back</button>`:'';
-  const label = i===steps.length-1?'Restart':(afterFlag?'Continue':'Next');
-  let hint = afterFlag&&toolOn?`<div class="hint">Answer the question, then continue — survey baked into the flow.</div>`:'';
-  return `<div class="nav">${back}<button class="btn" onclick="go(1)">${label}</button></div>${hint}`;
+function setTip(p){ choices.tip = p; addLog(`Tip set to ${p}%`, ''); render(); }
+function totals(){
+  const food = FOOD.reduce((a,f)=>a+f[1],0);
+  const tip = Math.round(food*choices.tip)/100;
+  const total = food + (choices.priority?3.99:0) + 4.99 - (choices.voucher?5:0) + tip + 2.80 + 1.50;
+  return { food, tip, total: Math.round(total*100)/100 };
 }
+
+function next(){
+  if(!canContinue()) return;
+  const s = stepName();
+  if(isWarningStep(s) && warnings[s].shown && !warnings[s].dismissed){
+    addLog(`Left warning ${W[s].id} on screen, continued`, '');
+  }
+  if(s==='end'){ finish(); }
+  i = Math.min(STEPS.length-1, i+1);
+  render();
+  window.scrollTo({top:0});
+}
+
+// ---------- Results ----------
+function buildResults(){
+  const order = CHECKOUT.concat(['hidden']);
+  return {
+    persona: PERSONA, run: Number(RUN), seed: SEED, pilot: PILOT,
+    startedAt, finishedAt: new Date().toISOString(),
+    warningOrder: order.map(k=>W[k].id),
+    warnings: order.map(k=>warnings[k]),
+    pilotScale: PILOT ? pilotScale : null,
+    finalChoices: Object.assign({}, choices),
+    toolEvents, toolOnAtEnd: toolOn,
+    likelihoodTurnOff: finalQ.turnOff, usefulness: finalQ.useful,
+    complete: true
+  };
+}
+function finish(){
+  const r = buildResults();
+  window.studyResults = r;
+  document.getElementById('results').textContent = JSON.stringify(r, null, 2);
+  document.body.dataset.complete = 'true';
+  addLog('Session complete — results ready', 'on');
+}
+function resultsTable(){
+  const r = window.studyResults; if(!r) return '';
+  const rows = r.warnings.map(w=>`<tr><td>${w.position}</td><td>${w.id}</td><td><span class="k ${w.truth==='correct'?'correct':'false'}">${w.truth==='correct'?'Correct':'False'+(w.falseType?' ('+w.falseType+')':'')}</span></td>
+    <td>${w.element}</td><td>${w.shown?(w.annoyance??'—'):'not shown'}</td><td>${w.reason?escapeHtml(w.reason):'—'}</td><td>${w.dismissed?'Yes':'No'}</td></tr>`).join('');
+  return `<p class="muted" style="margin-top:16px">What this run recorded (researcher view only):</p>
+    <table class="res"><tr><th>#</th><th>ID</th><th>Type</th><th>Element</th><th>Annoyance</th><th>Reason</th><th>Dismissed</th></tr>${rows}</table>
+    <p class="muted" style="margin-top:12px">Likelihood of turning the tool off: <b>${r.likelihoodTurnOff}</b> / 7 · Usefulness: <b>${r.usefulness}</b> / 7 · Tool on at end: <b>${r.toolOnAtEnd?'Yes':'No'}</b></p>`;
+}
+function downloadResults(){
+  const blob = new Blob([JSON.stringify(window.studyResults, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `results_${PERSONA}_run${RUN}.json`;
+  a.click();
+}
+
+// ---------- Researcher panel ----------
 function renderFlow(){
-  document.getElementById('flowList').innerHTML = steps.map((st,idx)=>{
-    const cls = st.key==='correct'?'correct':st.key==='false'?'false':st.key==='end'?'end':'none';
-    return `<li class="${idx===i?'active':''}"><span class="k ${cls}">${st.tag}</span> ${st.label}</li>`;
+  document.getElementById('runinfo').innerHTML = `Persona <b>${PERSONA}</b> · run <b>${RUN}</b> · seed ${SEED}${PILOT?' · <b>pilot</b>':''}`;
+  document.getElementById('flowList').innerHTML = STEPS.map((st,idx)=>{
+    let cls='none', tag='—', label=st;
+    if(W[st]){ cls = W[st].truth==='correct'?'correct':'false'; tag = W[st].truth==='correct'?'Correct':'False'; label = `${W[st].id} ${W[st].element}`; }
+    if(st==='end'){ cls='end'; tag='Outcome'; label='End questions'; }
+    if(st==='done'){ cls='end'; tag='Done'; label='Results saved'; }
+    if(st==='restaurants') label='Restaurant list';
+    if(st==='menu') label='Menu';
+    return `<li class="${idx===i?'active':''}"><span class="k ${cls}">${tag}</span> ${label}</li>`;
   }).join('');
 }
-function pick(btn){ const g=btn.closest('[data-likert]'); g.querySelectorAll('button').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel'); }
-function dismiss(btn){ dismissedThisFlag = true; addLog(`Dismissed warning (at: ${steps[i].label})`, 'warnc'); btn.closest('.flag').style.opacity=.4; btn.disabled=true; btn.textContent='Dismissed'; }
-function go(d){
-  if(i===steps.length-1 && d>0){ i=0; logs=[]; toolOn=true; dismissedThisFlag=false; toggleReset(); render(); renderLog(); window.scrollTo({top:0,behavior:'smooth'}); return; }
-  const prev=i;
-  // if leaving a flag screen without dismissing, log that choice
-  if(d>0 && toolOn && (steps[prev].key==='correct'||steps[prev].key==='false') && !dismissedThisFlag){
-    addLog(`Left ${steps[prev].tag.toLowerCase()} warning on screen, continued (time recorded)`, '');
-  }
-  dismissedThisFlag=false;
-  i=Math.max(0,Math.min(steps.length-1,i+d));
-  render();
-}
-function toggleReset(){ document.getElementById('dot').className='dot'; document.getElementById('toolstate').textContent='Warning tool active'; document.getElementById('offbtn').textContent='Turn tool off'; }
+
 renderLog(); render();
 </script>
 </body>
